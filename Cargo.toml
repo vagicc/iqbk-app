@@ -1,0 +1,77 @@
+[package]
+name = "iqbk-app"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.83"
+description = "IQBK 读书社区客户端：一个用 Dioxus 0.7 编写的 Web / 桌面 / 安卓 三端应用"
+authors = ["技术支持：临来笑笑生 <luck@xust.net>"]
+
+# =============================================================================
+# 一个 crate，三端运行
+# -----------------------------------------------------------------------------
+# Dioxus 最大的特点：同一套 UI 代码可以编译到 Web、桌面(Windows/Linux/Mac)、
+# 移动端(Android/iOS)。我们通过 Cargo 的 "特性开关"(features) 来选择目标平台。
+#
+# 使用方式：
+#   dx serve --platform web       # 浏览器
+#   dx serve --platform desktop   # 桌面窗口
+#   dx serve --platform android   # 安卓
+#
+# `default = ["web"]` 表示：不特别指定时，默认按 Web 平台编译。
+# =============================================================================
+[features]
+default = ["web"]
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
+
+[dependencies]
+# -----------------------------------------------------------------------------
+# Dioxus 0.7.10：整个项目的核心框架
+# -----------------------------------------------------------------------------
+# Dioxus 之于 Rust，就像 React 之于 JavaScript：
+#   - 用 rsx! 宏写“像 HTML 一样”的界面
+#   - 用 #[component] 定义可复用的组件
+#   - 用 Signal 管理会变化的状态（类似 React 的 useState）
+#   - 用 dioxus-router 做前端路由（类似 React Router）
+#
+# features:
+#   - "router"：启用前端路由（必须在 Cargo.toml 里显式开启，它不在默认特性中）
+# 平台特性（web/desktop/mobile）在上面的 [features] 里按需开启。
+dioxus = { version = "0.7.10", features = ["router"] }
+
+# -----------------------------------------------------------------------------
+# serde：序列化/反序列化（ASCII 编码：把 Rust 结构体转成 JSON 字符串）
+# -----------------------------------------------------------------------------
+# 真实项目中，我们会从后端 API 拿到 JSON，再反序列化成结构体。
+# 应用通过 serde 将 Axum API 返回的 JSON 反序列化为前端模型。
+serde = { version = "1", features = ["derive"] }
+
+# -----------------------------------------------------------------------------
+# chrono：日期时间库
+# -----------------------------------------------------------------------------
+# 数据库里 create / create_time 存的是 Unix 时间戳或 TIMESTAMP，
+# 展示到页面上需要格式化成 "2024-05-01 12:30" 这种人能看懂的样子。
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+
+[build-dependencies]
+dotenvy = "0.15"
+
+# -----------------------------------------------------------------------------
+# reqwest：通过 HTTP JSON API 访问 Axum 后端。
+# WebAssembly 使用浏览器 fetch；桌面 / 移动端使用 Rustls HTTPS 客户端。
+# -----------------------------------------------------------------------------
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# -----------------------------------------------------------------------------
+# 开发期优化：debug 模式下也让依赖以 O3 编译，避免页面卡顿
+# -----------------------------------------------------------------------------
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

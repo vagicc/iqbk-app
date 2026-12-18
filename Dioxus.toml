@@ -1,0 +1,35 @@
+# Dioxus 项目的构建配置。
+# 使用 `dx` 命令（Dioxus CLI）时会读取这个文件。
+
+[application]
+# 应用名称，也是生成的可执行文件名
+name = "iqbk-app"
+
+[bundle] 
+# 桌面应用打包图标
+icon = ["assets/app-icon.png"]
+identifier = "com.iqbk.app"
+publisher = "IQBK"
+
+[bundle.deb]
+# 安装包的桌面条目加入 StartupWMClass，使任务栏能匹配运行窗口。
+desktop_template = "assets/iqbk-app.desktop.hbs"
+
+[web.app]
+# 浏览器标签页标题（页面内也可以用 document::Title 覆盖）
+title = "IQBK 智慧积木 · iqbk.com"
+
+[android]
+# 安卓桌面图标
+icon = ["assets/app-icon.png"]
+
+[linux]
+# Linux 使用稳定的 GTK 应用 ID；X11 任务栏匹配由桌面条目的 StartupWMClass 负责。
+identifier = "com.iqbk.app"
+icon = ["assets/app-icon.png"]
+
+[web.watcher]
+# 前端路由是单页应用（SPA）模式：
+# 直接访问 /books/1 这类地址时，让开发服务器返回 index.html，
+# 而不是 404。生产环境部署时也需要配置同样的“回退到 index.html”规则。
+index_on_404 = true
